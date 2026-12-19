@@ -21,10 +21,11 @@ import (
 const desktopTransferRootSetting = "ai.mcp.transfer_root"
 
 type desktopSFTPTarget struct {
-	connection    Connection
-	done          <-chan struct{}
-	hostID, title string
-	savedHostID   string // Empty for ad hoc hosts, which still reserve remote paths by hostID.
+	connection      Connection
+	done            <-chan struct{}
+	hostID, title   string
+	savedHostID     string // Empty for ad hoc hosts, which still reserve remote paths by hostID.
+	directOverwrite bool
 }
 
 type desktopSFTPTask struct {
@@ -94,6 +95,7 @@ func (hub *AIHub) desktopSFTPTarget(ctx context.Context, handle string) (desktop
 		return desktopSFTPTarget{
 			connection: s.conn, done: s.term.shell.Done(), title: s.Title,
 			hostID: s.host.CatalogID, savedHostID: s.savedCatalogID(),
+			directOverwrite: state.sftpDirectOverwriteFor(s.host),
 		}, nil
 	})
 }
@@ -359,6 +361,7 @@ func (hub *AIHub) runDesktopSFTP(ctx context.Context, task *desktopSFTPTask, tar
 	}
 	worker := sftpclient.NewWorker(func() (sftpclient.Remote, error) { return remote, nil }, nil)
 	worker.SetParallel(1)
+	worker.SetDirectOverwrite(current.directOverwrite)
 	defer func() { worker.Close(); <-worker.Done() }()
 	policy := sftpclient.ExistingFail
 	if args.Existing == "replace" {
