@@ -101,7 +101,7 @@ func TestPtyDirectoryIntegrationReportsPromptsWithoutZshThemeHelpers(t *testing.
 	if err != nil {
 		t.Skipf("bash unavailable: %v", err)
 	}
-	line := PtyDirectoryIntegration("issue3552", "")
+	line := PtyDirectoryIntegration("issue3552", "", IntegrationOptions{})
 	if line == "" {
 		t.Fatal("PtyDirectoryIntegration returned an empty line")
 	}
@@ -134,7 +134,7 @@ _p9k_theme_expand() {
 }
 functions -M _p9k_theme_expand
 `
-	line := PtyDirectoryIntegration("issue3533", "")
+	line := PtyDirectoryIntegration("issue3533", "", IntegrationOptions{})
 	if line == "" {
 		t.Fatal("PtyDirectoryIntegration returned an empty line")
 	}
